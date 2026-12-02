@@ -1,0 +1,18 @@
+{
+  "_comment": "A two-minute run on a laptop, for checking the pipeline end to end.",
+  "train": {
+    "n_layer": 2,
+    "n_embd": 64,
+    "n_head": 4,
+    "n_kv_head": 2,
+    "batch_size": 8,
+    "gradient_accumulation_steps": 1,
+    "learning_rate": 0.003,
+    "warmup_iters": 50,
+    "max_iters": 400,
+    "lr_decay_iters": 400,
+    "eval_interval": 100,
+    "eval_iters": 8,
+    "log_interval": 25
+  }
+}

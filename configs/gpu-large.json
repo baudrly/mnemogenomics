@@ -1,0 +1,22 @@
+{
+  "_comment": "A single-GPU configuration; scale gradient_accumulation_steps with the world size under torchrun.",
+  "train": {
+    "n_layer": 12,
+    "n_embd": 512,
+    "n_head": 8,
+    "n_kv_head": 4,
+    "dropout": 0.0,
+    "batch_size": 64,
+    "gradient_accumulation_steps": 4,
+    "learning_rate": 0.0008,
+    "warmup_iters": 2000,
+    "max_iters": 120000,
+    "lr_decay_iters": 120000,
+    "min_lr_ratio": 0.1,
+    "eval_interval": 1000,
+    "eval_iters": 100,
+    "log_interval": 50,
+    "compile": true,
+    "dtype": "bfloat16"
+  }
+}

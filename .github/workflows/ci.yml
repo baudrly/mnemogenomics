@@ -1,0 +1,39 @@
+name: ci
+
+on:
+  push:
+    branches: [main, overhaul]
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - run: pip install -e ".[all]"
+      - run: ruff check mnemogenomics scripts tests
+      - run: pytest tests -q -m "not slow"
+
+  javascript:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: npm install onnxruntime-web three
+      - run: pip install -e ".[all]"
+      - name: Browser runtime parity and 3D geometry
+        run: |
+          node tests/js/geometry.test.mjs
+          pytest tests/test_js_parity.py -q -s

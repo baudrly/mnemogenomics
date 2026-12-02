@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mnemogenomics"
+version = "0.2.0"
+description = "Bidirectional sequence<->description modelling for biological FASTA data"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "baudrly" }]
+keywords = ["genomics", "proteins", "language-model", "fasta", "bioinformatics"]
+classifiers = [
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+dependencies = ["numpy>=1.24", "torch>=2.1"]
+
+[project.optional-dependencies]
+export = ["onnx>=1.15", "onnxruntime>=1.17"]
+figures = ["matplotlib>=3.7", "scikit-learn>=1.3"]
+dev = ["pytest>=7.4", "ruff>=0.4"]
+all = [
+  "onnx>=1.15",
+  "onnxruntime>=1.17",
+  "matplotlib>=3.7",
+  "scikit-learn>=1.3",
+  "pytest>=7.4",
+]
+
+[project.scripts]
+mnemogenomics = "mnemogenomics.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/baudrly/mnemogenomics"
+Demo = "https://baudrly.github.io/mnemogenomics"
+
+[tool.setuptools]
+packages = ["mnemogenomics"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501", "B905"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff.lint.per-file-ignores]
+# The TYPE_CHECKING block re-exports for type checkers; the names are
+# deliberately unused at runtime because __getattr__ resolves them lazily.
+"mnemogenomics/__init__.py" = ["F401"]
+# Tests exercise the public names and shadow fixtures freely.
+"tests/*" = ["F401", "E402"]

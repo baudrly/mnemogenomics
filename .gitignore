@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+dist/
+node_modules
+
+# Artefacts: regenerate with `make`.
+data/
+runs/
+logs/
+build/
+web/model/
+web/paper/
