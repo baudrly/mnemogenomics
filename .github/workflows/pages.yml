@@ -1,10 +1,21 @@
 name: pages
 
-# Publishes web/ to GitHub Pages. The model bundle must be committed under
-# web/model/ (or built by a prior job) for the demo to load.
+# Publishes the contents of web/ on the main branch to GitHub Pages.
+#
+# This uses the "GitHub Actions" Pages source rather than the "deploy from a
+# branch" one, because branch mode can only serve the repository root or
+# /docs -- it cannot be pointed at an arbitrary directory such as web/.
+# Uploading web/ as the artefact gets the same result with no publishing
+# branch to keep in sync.
+#
+# Requires: Settings -> Pages -> Build and deployment -> Source: GitHub Actions.
+
 on:
   push:
     branches: [main]
+    paths:
+      - "web/**"
+      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
@@ -12,9 +23,11 @@ permissions:
   pages: write
   id-token: write
 
+# Let a running deployment finish rather than cancelling it: a half-applied
+# Pages deployment leaves the live site in whichever state it got to.
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -24,9 +37,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Check the site is complete
+        run: |
+          test -f web/index.html || { echo "::error::web/index.html is missing"; exit 1; }
+          if [ -f web/model/manifest.json ]; then
+            echo "model bundle present ($(du -sh web/model | cut -f1))"
+          else
+            echo "::warning title=No model bundle::web/model/ is absent, so the \
+          deployed page will load its interface and then report that the model \
+          is unavailable. Build one with 'make web' and commit web/model/, or \
+          fetch it here from a release asset."
+          fi
+
       - uses: actions/configure-pages@v5
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web
+
       - id: deployment
         uses: actions/deploy-pages@v4

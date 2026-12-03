@@ -690,8 +690,32 @@ async function boot() {
     }
   } catch (error) {
     console.error(error);
-    el.status.textContent = "failed to load";
-    log(`could not load the model: ${error.message}`, "error");
+    el.status.textContent = "no model bundle";
+    // The weights are a build artefact and are not in the repository, so a
+    // freshly deployed page reaches here. Say what is missing and how to get
+    // it, rather than leaving a dead interface behind a one-line console error.
+    const missing = /404|not found|no manifest/i.test(error.message);
+    el.run.textContent = missing ? "No model bundle" : "Model failed to load";
+    el.run.disabled = true;
+    log(
+      missing
+        ? "no model bundle at model/ — the weights are a build artefact and are " +
+            "not committed. Build one with `make web` (or `mnemogenomics export`) " +
+            "and serve web/ locally; see the README."
+        : `could not load the model: ${error.message}`,
+      "error"
+    );
+    const notice = document.createElement("div");
+    notice.className = "callout";
+    notice.style.marginTop = "12px";
+    notice.innerHTML = missing
+      ? "This page is the interface only: the model weights are a build " +
+        "artefact and are not committed to the repository. To run it, clone " +
+        "the repo, train or download a checkpoint, then " +
+        "<code>make web</code> and serve <code>web/</code>. Everything else on " +
+        "this page — the 3D views, the controls — works as shown."
+      : `The model could not be loaded: ${error.message}`;
+    el.run.parentElement.append(notice);
   }
 
   loadEmbeddings(baseUrl);
