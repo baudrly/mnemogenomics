@@ -22,6 +22,7 @@ from __future__ import annotations
 import json
 import logging
 import shutil
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -181,9 +182,92 @@ def verify_onnx(
     return report
 
 
+def verify_distribution(
+    model: GPT,
+    cached_path: str | Path,
+    *,
+    prompts: Sequence[np.ndarray] | None = None,
+    n_prompts: int = 8,
+    length: int = 24,
+    seed: int = 0,
+) -> dict[str, Any]:
+    """Compare the graph's *distribution* with PyTorch's, not just its logits.
+
+    For a quantised graph the maximum absolute logit deviation is the wrong
+    summary: it is dominated by logits far out in the tail that no sampler will
+    ever reach, and it looks alarming while the sampled distribution is
+    indistinguishable. What matters is whether the next-token distribution
+    agrees, so this reports total-variation distance and arg-max agreement
+    across several positions and prompts.
+    """
+    try:
+        import onnxruntime as ort
+    except ImportError:  # pragma: no cover - optional dependency
+        return {"skipped": "onnxruntime is not installed"}
+
+    model = model.eval().cpu().float()
+    cfg = model.config
+    session = ort.InferenceSession(str(cached_path), providers=["CPUExecutionProvider"])
+    output_names = [o.name for o in session.get_outputs()][1:]
+    rng = np.random.default_rng(seed)
+
+    def softmax(z: np.ndarray) -> np.ndarray:
+        e = np.exp(z - z.max())
+        return e / e.sum()
+
+    if prompts is None:
+        prompts = [
+            rng.integers(0, cfg.vocab_size, size=length).astype(np.int64)
+            for _ in range(n_prompts)
+        ]
+
+    deviations, variations, agreements = [], [], []
+    for prompt in prompts:
+        ids = np.asarray(prompt, dtype=np.int64).reshape(1, -1)[:, : cfg.block_size]
+        with torch.no_grad():
+            reference, _ = model(torch.from_numpy(ids), torch.from_numpy(ids))
+        past = {
+            f"past_{i}_{kind}": np.zeros((1, cfg.n_kv_head, 0, cfg.head_dim), dtype=np.float32)
+            for i in range(cfg.n_layer)
+            for kind in ("key", "value")
+        }
+        for position in range(ids.shape[1]):
+            outputs = session.run(
+                None,
+                {
+                    "input_ids": ids[:, position : position + 1],
+                    "offset": np.array(position, dtype=np.int64),
+                    **past,
+                },
+            )
+            past = {
+                name.replace("present_", "past_"): value
+                for name, value in zip(output_names, outputs[1:])
+            }
+            got = outputs[0][0, -1]
+            want = reference[0, position].numpy()
+            deviations.append(float(np.abs(got - want).max()))
+            p, q = softmax(want), softmax(got)
+            variations.append(0.5 * float(np.abs(p - q).sum()))
+            agreements.append(int(got.argmax() == want.argmax()))
+
+    return {
+        "n_positions": len(variations),
+        "max_abs_logit_diff": float(np.max(deviations)),
+        "mean_total_variation": float(np.mean(variations)),
+        "max_total_variation": float(np.max(variations)),
+        "argmax_agreement": float(np.mean(agreements)),
+    }
+
+
 @dataclass
 class BundleConfig:
     include_cached: bool = True
+    #: ``fp32`` ships the float graphs; ``int8`` dynamically quantises the
+    #: cached graph and ships that alone, which is roughly seven times smaller
+    #: and is what a browser demo wants. The stateless fallback is dropped in
+    #: int8, because shipping a second graph would undo the saving.
+    precision: str = "fp32"
     quantise: bool = False
     opset: int = 17
 
@@ -203,6 +287,10 @@ def export_bundle(
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    if config.precision not in {"fp32", "int8"}:
+        raise ValueError(f"precision must be fp32 or int8, got {config.precision!r}")
+    int8 = config.precision == "int8"
+
     stateless = export_onnx(model, out_dir / "model.onnx", opset=config.opset)
     cached = None
     if config.include_cached:
@@ -214,18 +302,66 @@ def export_bundle(
     verification = verify_onnx(model, stateless, cached)
     log.info("ONNX verification: %s", verification)
 
-    if config.quantise and cached is not None:
+    quantised = None
+    if (config.quantise or int8) and cached is not None:
         try:
             from onnxruntime.quantization import QuantType, quantize_dynamic
 
+            quantised = out_dir / "model_kv_int8.onnx"
             quantize_dynamic(
-                str(cached),
-                str(out_dir / "model_kv_int8.onnx"),
-                weight_type=QuantType.QInt8,
+                str(cached), str(quantised), weight_type=QuantType.QInt8
             )
-            log.info("wrote int8 weights")
+            log.info(
+                "wrote int8 weights: %.1f MB against %.1f MB",
+                quantised.stat().st_size / 1e6,
+                cached.stat().st_size / 1e6,
+            )
         except Exception as exc:  # pragma: no cover - optional
             log.warning("quantisation failed: %s", exc)
+            quantised = None
+
+    if int8:
+        if quantised is None:
+            raise RuntimeError(
+                "precision='int8' was requested but quantisation did not produce a graph"
+            )
+        # Measure the quantised graph the way it will actually be used, then
+        # drop the float graphs: keeping them would undo the whole saving.
+        # Measured twice. Random token sequences are off-distribution, where
+        # the model is least certain and quantisation noise flips the arg-max
+        # most often: that is the pessimistic bound. The bundle's own example
+        # prompts are what the demo actually runs, and are the number to read.
+        real = [
+            tokenizer.build_prompt(
+                task=Task(item["task"]),
+                modality=Modality(item["modality"]),
+                description=item["text"] if item["task"] == Task.DESC2SEQ.value else None,
+                sequence=item["text"] if item["task"] == Task.SEQ2DESC.value else None,
+            ).astype(np.int64)
+            for item in (examples or _default_examples())
+        ]
+        verification = {
+            "precision": "int8",
+            "float_graph": verification,
+            "on_real_prompts": verify_distribution(model, quantised, prompts=real),
+            "on_random_tokens": verify_distribution(model, quantised),
+        }
+        log.info(
+            "int8 fidelity on real prompts: arg-max agreement %.3f, mean total "
+            "variation %.5f (random tokens: %.3f / %.5f)",
+            verification["on_real_prompts"]["argmax_agreement"],
+            verification["on_real_prompts"]["mean_total_variation"],
+            verification["on_random_tokens"]["argmax_agreement"],
+            verification["on_random_tokens"]["mean_total_variation"],
+        )
+        stateless.unlink(missing_ok=True)
+        cached.unlink(missing_ok=True)
+        graphs = {"stateless": None, "cached": quantised.name}
+    else:
+        graphs = {
+            "stateless": stateless.name,
+            "cached": cached.name if cached is not None else None,
+        }
 
     tokenizer.save(out_dir / "tokenizer.json")
     manifest = {
@@ -241,10 +377,8 @@ def export_bundle(
             "parameters": model.num_params(),
             "logit_cap": model.config.logit_cap,
         },
-        "graphs": {
-            "stateless": stateless.name,
-            "cached": cached.name if cached is not None else None,
-        },
+        "graphs": graphs,
+        "precision": config.precision,
         "verification": verification,
         "metrics": metrics or {},
         "examples": examples or _default_examples(),

@@ -293,7 +293,11 @@ def _cmd_export(args: argparse.Namespace) -> int:
         model,
         tokenizer,
         args.out_dir,
-        config=BundleConfig(include_cached=not args.no_cache_graph, quantise=args.quantise),
+        config=BundleConfig(
+            include_cached=not args.no_cache_graph,
+            quantise=args.quantise,
+            precision=args.precision,
+        ),
         metrics=metrics,
         embedding_bundle=args.embeddings,
     )
@@ -451,7 +455,14 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--report", help="evaluation JSON to embed in the manifest")
     p.add_argument("--embeddings", help="embedding bundle to copy into the web bundle")
     p.add_argument("--no-cache-graph", action="store_true")
-    p.add_argument("--quantise", action="store_true")
+    p.add_argument(
+        "--precision",
+        choices=("fp32", "int8"),
+        default="fp32",
+        help="int8 dynamically quantises the cached graph and ships only that "
+        "(about seven times smaller, for a browser demo)",
+    )
+    p.add_argument("--quantise", action="store_true", help="also write int8 weights alongside")
     p.set_defaults(func=_cmd_export)
 
     # inspect

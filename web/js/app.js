@@ -681,10 +681,22 @@ async function boot() {
         `context ${config.block_size}, vocabulary ${config.vocab_size}`,
       "ok"
     );
-    if (runtime.manifest.verification?.cached_max_abs_diff !== undefined) {
+    const verification = runtime.manifest.verification ?? {};
+    if (verification.precision === "int8") {
+      // For a quantised graph the max logit deviation is the wrong summary:
+      // it is dominated by tail logits no sampler reaches. Report the
+      // agreement of the distribution instead.
+      const real = verification.on_real_prompts ?? {};
+      el.badgeBackend.querySelector("b").textContent = "cached KV · int8";
+      log(
+        `int8 weights: next-token arg-max matches the float model on ` +
+          `${(real.argmax_agreement * 100).toFixed(1)}% of positions, mean ` +
+          `total-variation distance ${Number(real.mean_total_variation).toFixed(4)}`
+      );
+    } else if (verification.cached_max_abs_diff !== undefined) {
       log(
         `graph verified against PyTorch to ${Number(
-          runtime.manifest.verification.cached_max_abs_diff
+          verification.cached_max_abs_diff
         ).toExponential(1)} absolute`
       );
     }

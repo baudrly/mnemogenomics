@@ -89,6 +89,14 @@ export class Runtime {
     }
     let statelessSession = null;
     if (!cachedSession) {
+      if (!manifest.graphs.stateless) {
+        // An int8 bundle ships the cached graph alone: carrying a second copy
+        // of the weights would undo the size saving that is its whole point.
+        throw new Error(
+          "this bundle ships only the key/value-cached graph, and this runtime " +
+            "could not load it"
+        );
+      }
       onProgress("decoder");
       statelessSession = await loadGraph(manifest.graphs.stateless);
     }

@@ -61,8 +61,13 @@ runs/ablation.json:
 
 web: web/model/manifest.json
 
+# int8 by default: the committed bundle is what the demo loads, and a 2.9 MB
+# download beats a 20 MB one for a page people open out of curiosity.
+PRECISION ?= int8
+
 web/model/manifest.json: $(CKPT) $(REPORT) $(RUN)/embeddings.json
 	$(PY) -m mnemogenomics.cli -v export -m $(CKPT) -o web/model \
+	  --precision $(PRECISION) \
 	  --report $(REPORT) --embeddings $(RUN)/embeddings.json
 
 # Figures and the numeric macros are generated straight from the run

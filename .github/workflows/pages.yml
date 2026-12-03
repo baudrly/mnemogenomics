@@ -46,8 +46,7 @@ jobs:
           else
             echo "::warning title=No model bundle::web/model/ is absent, so the \
           deployed page will load its interface and then report that the model \
-          is unavailable. Build one with 'make web' and commit web/model/, or \
-          fetch it here from a release asset."
+          is unavailable. Rebuild it with 'make web'."
           fi
 
       - uses: actions/configure-pages@v5

@@ -11,7 +11,8 @@ which molecule is which.
 
 [**Live demo**](https://baudrly.github.io/mnemogenomics) · runs entirely in your
 browser on ONNX Runtime Web, with 3D views of the generated molecule and of the
-model's representation space.
+model's representation space. The weights ship with the repo as a 2.9 MB int8
+bundle, so the page works with nothing to install.
 
 ---
 
@@ -89,8 +90,9 @@ mnemogenomics classify -m runs/main/ckpt.pt \
 # 4. Measure it
 mnemogenomics evaluate -m runs/main/ckpt.pt -d data/mixed -o runs/main/report.json
 
-# 5. Ship it to a browser
-mnemogenomics export -m runs/main/ckpt.pt -o web/model --report runs/main/report.json
+# 5. Ship it to a browser (2.9 MB int8 bundle)
+mnemogenomics export -m runs/main/ckpt.pt -o web/model --precision int8 \
+    --report runs/main/report.json
 ```
 
 `make all` runs the whole pipeline — corpus, training, evaluation, the size
@@ -144,10 +146,21 @@ prompts, masks, logits, greedy continuations, likelihoods and rankings.
 ## The demo
 
 ```bash
-mnemogenomics export -m runs/main/ckpt.pt -o web/model \
-    --report runs/main/report.json --embeddings runs/main/embeddings.json
+make web                       # or: mnemogenomics export -m runs/main/ckpt.pt \
+                               #       -o web/model --precision int8 \
+                               #       --report runs/main/report.json \
+                               #       --embeddings runs/main/embeddings.json
 cd web && python3 -m http.server 8000
 ```
+
+The committed bundle holds only the key/value-cached graph, dynamically
+quantised to int8: 2.9 MB against 20 MB for the two float graphs. On the
+bundle's own example prompts the quantised next-token arg-max matches the float
+model on **97.4%** of positions, at a mean total-variation distance of
+**0.013** — on random token sequences, which are off-distribution and where the
+model is least certain, that falls to 91.1% and 0.042. Pass
+`--precision fp32` if you want the float graphs instead; `make web PRECISION=fp32`
+does the same.
 
 Generate in either direction, watch each residue shaded by the model's
 confidence in it, rank candidate labels zero-shot, and rotate the molecule in

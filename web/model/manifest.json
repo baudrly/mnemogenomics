@@ -1,0 +1,1169 @@
+{
+  "format": 2,
+  "model": {
+    "n_layer": 6,
+    "n_head": 6,
+    "n_kv_head": 3,
+    "n_embd": 192,
+    "head_dim": 32,
+    "block_size": 320,
+    "vocab_size": 108,
+    "parameters": 2456640,
+    "logit_cap": 30.0
+  },
+  "graphs": {
+    "stateless": null,
+    "cached": "model_kv_int8.onnx",
+    "embeddings": "embeddings.json"
+  },
+  "precision": "int8",
+  "verification": {
+    "precision": "int8",
+    "float_graph": {
+      "stateless_max_abs_diff": 6.735324859619141e-06,
+      "cached_max_abs_diff": 6.67572021484375e-06,
+      "cached_steps": 24
+    },
+    "on_real_prompts": {
+      "n_positions": 429,
+      "max_abs_logit_diff": 0.7819409370422363,
+      "mean_total_variation": 0.012997675534799755,
+      "max_total_variation": 0.1130913645029068,
+      "argmax_agreement": 0.9743589743589743
+    },
+    "on_random_tokens": {
+      "n_positions": 192,
+      "max_abs_logit_diff": 2.304490327835083,
+      "mean_total_variation": 0.041551961634894496,
+      "max_total_variation": 0.2373811900615692,
+      "argmax_agreement": 0.9114583333333334
+    }
+  },
+  "metrics": {
+    "training": {
+      "iter": 4600,
+      "lr": 0.00012,
+      "train_loss": 1.8377197283792928,
+      "val_loss": 1.7488681188841346,
+      "val_perplexity": 5.748092834785633,
+      "val_loss_DNA": 1.3541846463866931,
+      "val_perplexity_DNA": 3.8736013138673786,
+      "val_loss_PROTEIN": 2.8182114888667487,
+      "val_perplexity_PROTEIN": 16.746871904602877,
+      "val_loss_TEXT": 0.5105065929926007,
+      "val_perplexity_TEXT": 1.666135033519193,
+      "val_loss_RNA": 1.2732512944909808,
+      "val_perplexity_RNA": 3.5724487838249703
+    },
+    "evaluation": {
+      "split": "val",
+      "n_held_out": 1943,
+      "model": {
+        "parameters": 2456640,
+        "n_layer": 6,
+        "n_head": 6,
+        "n_embd": 192,
+        "block_size": 320,
+        "vocab_size": 108
+      },
+      "corpus": {
+        "total_kept": 64761,
+        "by_modality": {
+          "PROTEIN": 46000,
+          "DNA": 6636,
+          "RNA": 12125
+        },
+        "by_biotype": {
+          "protein": 46001,
+          "protein coding": 6560,
+          "vault rna": 4,
+          "rrna": 43,
+          "snrna": 1865,
+          "mirna": 1826,
+          "scarna": 51,
+          "snorna": 1052,
+          "mt trna": 22,
+          "mt rrna": 2,
+          "srna": 5,
+          "ribozyme": 8,
+          "lncrna": 3500,
+          "retained intron": 886,
+          "tec": 22,
+          "misc rna": 2179,
+          "trna": 668,
+          "ncrna": 14,
+          "none": 53
+        },
+        "by_organism": {
+          "homo sapiens": 2238,
+          "mus musculus": 1808,
+          "arabidopsis thaliana": 1468,
+          "rattus norvegicus": 770,
+          "saccharomyces cerevisiae (strain atcc 204508 / s288c)": 647,
+          "bos taurus": 602,
+          "schizosaccharomyces pombe (strain 972 / atcc 24843)": 483,
+          "bacillus subtilis (strain 168)": 427,
+          "drosophila melanogaster": 427,
+          "caenorhabditis elegans": 417,
+          "dictyostelium discoideum": 402,
+          "oryza sativa subsp. japonica": 374,
+          "danio rerio": 337,
+          "xenopus laevis": 324,
+          "escherichia coli (strain k12)": 250,
+          "gallus gallus": 196,
+          "pongo abelii": 173,
+          "xenopus tropicalis": 171,
+          "methanocaldococcus jannaschii (strain atcc 43067 / dsm 2661 / jal-1 / jcm 10045 / nbrc 100440)": 155,
+          "escherichia coli o157:h7": 155,
+          "haemophilus influenzae (strain atcc 51907 / dsm 11121 / kw20 / rd)": 144,
+          "synechocystis sp. (strain atcc 27184 / pcc 6803 / kazusa)": 129,
+          "sus scrofa": 127,
+          "archaeoglobus fulgidus (strain atcc 49558 / dsm 4304 / jcm 9628 / nbrc 100126 / vc-16)": 113,
+          "candida albicans (strain sc5314 / atcc mya-2876)": 106,
+          "macaca fascicularis": 103,
+          "pseudomonas aeruginosa (strain atcc 15692 / dsm 22644 / cip 104116 / jcm 14847 / lmg 12228 / 1c / prs 101 / pao1)": 102,
+          "mycobacterium tuberculosis (strain cdc 1551 / oshkosh)": 95,
+          "rhizobium meliloti (strain 1021)": 94,
+          "eremothecium gossypii (strain atcc 10895 / cbs 109.51 / fgsc 9923 / nrrl y-1056)": 91,
+          "neurospora crassa (strain atcc 24698 / 74-or23-1a / cbs 708.71 / dsm 1257 / fgsc 987)": 89,
+          "salmonella typhimurium (strain lt2 / sgsc1412 / atcc 700720)": 89,
+          "oryctolagus cuniculus": 86,
+          "mycobacterium bovis (strain atcc baa-935 / af2122/97)": 83,
+          "photorhabdus laumondii subsp. laumondii (strain dsm 15139 / cip 105565 / tt01)": 83,
+          "kluyveromyces lactis (strain atcc 8585 / cbs 2359 / dsm 70799 / nbrc 1267 / nrrl y-1140 / wm37)": 83,
+          "aquifex aeolicus (strain vf5)": 82,
+          "emericella nidulans (strain fgsc a4 / atcc 38163 / cbs 112.46 / nrrl 194 / m139)": 81,
+          "pectobacterium atrosepticum (strain scri 1043 / atcc baa-672)": 80,
+          "candida glabrata (strain atcc 2001 / bcrc 20586 / jcm 3761 / nbrc 0622 / nrrl y-65 / cbs 138)": 79
+        },
+        "strata": {
+          "DNA:none": {
+            "kept": 53,
+            "seen": 53
+          },
+          "DNA:protein": {
+            "kept": 1,
+            "seen": 1
+          },
+          "DNA:protein coding": {
+            "kept": 6560,
+            "seen": 6560
+          },
+          "DNA:tec": {
+            "kept": 22,
+            "seen": 22
+          },
+          "PROTEIN:protein": {
+            "kept": 46000,
+            "seen": 481951
+          },
+          "RNA:lncrna": {
+            "kept": 3500,
+            "seen": 192410
+          },
+          "RNA:mirna": {
+            "kept": 1826,
+            "seen": 1826
+          },
+          "RNA:misc rna": {
+            "kept": 2179,
+            "seen": 2179
+          },
+          "RNA:mt rrna": {
+            "kept": 2,
+            "seen": 2
+          },
+          "RNA:mt trna": {
+            "kept": 22,
+            "seen": 22
+          },
+          "RNA:ncrna": {
+            "kept": 14,
+            "seen": 14
+          },
+          "RNA:retained intron": {
+            "kept": 886,
+            "seen": 886
+          },
+          "RNA:ribozyme": {
+            "kept": 8,
+            "seen": 8
+          },
+          "RNA:rrna": {
+            "kept": 43,
+            "seen": 43
+          },
+          "RNA:scarna": {
+            "kept": 51,
+            "seen": 51
+          },
+          "RNA:snorna": {
+            "kept": 1052,
+            "seen": 1052
+          },
+          "RNA:snrna": {
+            "kept": 1865,
+            "seen": 1865
+          },
+          "RNA:srna": {
+            "kept": 5,
+            "seen": 5
+          },
+          "RNA:trna": {
+            "kept": 668,
+            "seen": 668
+          },
+          "RNA:vault rna": {
+            "kept": 4,
+            "seen": 4
+          }
+        },
+        "clusters": 51476,
+        "largest_cluster": 739,
+        "by_split": {
+          "train": 60875,
+          "val": 1943,
+          "test": 1943
+        },
+        "held_out_by_modality": {
+          "train": {
+            "PROTEIN": 43240,
+            "DNA": 6236,
+            "RNA": 11399
+          },
+          "val": {
+            "PROTEIN": 1380,
+            "DNA": 200,
+            "RNA": 363
+          },
+          "test": {
+            "PROTEIN": 1380,
+            "DNA": 200,
+            "RNA": 363
+          }
+        }
+      },
+      "baselines": {
+        "max_train_blocks": 4000,
+        "DNA": {
+          "n_spans": 200,
+          "n_tokens": 39581,
+          "uniform": 2.772588722239781,
+          "alphabet": 17,
+          "order0": 1.3921807144477107,
+          "order1": 1.384523196607637,
+          "order2": 1.3829506953247994,
+          "best_ngram": 1.3829506953247994
+        },
+        "PROTEIN": {
+          "n_spans": 1380,
+          "n_tokens": 245300,
+          "uniform": 3.332204510175204,
+          "alphabet": 29,
+          "order0": 2.9050407100577673,
+          "order1": 2.9012536017576993,
+          "order2": 2.9156759487924093,
+          "best_ngram": 2.9012536017576993
+        },
+        "RNA": {
+          "n_spans": 363,
+          "n_tokens": 54053,
+          "uniform": 2.772588722239781,
+          "alphabet": 17,
+          "order0": 1.4162084115812328,
+          "order1": 1.3866922520461606,
+          "order2": 1.3846179318354608,
+          "best_ngram": 1.3846179318354608
+        },
+        "TEXT": {
+          "n_spans": 1943,
+          "n_tokens": 176704,
+          "alphabet": 70,
+          "order0": 3.223398049082815,
+          "order1": 2.542316618814776,
+          "order2": 1.941832265472356,
+          "best_ngram": 1.941832265472356
+        }
+      },
+      "perplexity": {
+        "n_records": 1200,
+        "window": 200,
+        "desc2seq": {
+          "nats_per_token": 2.3637246059626342,
+          "perplexity": 10.630472127145664,
+          "by_modality": {
+            "DNA": {
+              "n": 126,
+              "nats_per_token": 1.3920271339870633,
+              "perplexity": 4.022996946622254
+            },
+            "PROTEIN": {
+              "n": 841,
+              "nats_per_token": 2.8141152356949486,
+              "perplexity": 16.67841278611114
+            },
+            "RNA": {
+              "n": 233,
+              "nats_per_token": 1.2635330259799957,
+              "perplexity": 3.537898921641518
+            }
+          }
+        },
+        "seq2desc": {
+          "nats_per_token": 0.5010845704648575,
+          "perplexity": 1.6505103951354942,
+          "by_modality": {
+            "DNA": {
+              "n": 126,
+              "nats_per_token": 0.8026353036984801,
+              "perplexity": 2.2314136395222453
+            },
+            "PROTEIN": {
+              "n": 841,
+              "nats_per_token": 0.49648735961931073,
+              "perplexity": 1.6429400653801445
+            },
+            "RNA": {
+              "n": 233,
+              "nats_per_token": 0.3546075830557094,
+              "perplexity": 1.4256211066222924
+            }
+          }
+        }
+      },
+      "classification": {
+        "biotype": {
+          "name": "biotype",
+          "n": 180,
+          "labels": [
+            "protein",
+            "protein coding",
+            "lncrna",
+            "misc rna",
+            "snrna",
+            "mirna",
+            "snorna",
+            "retained intron",
+            "trna"
+          ],
+          "balanced": true,
+          "calibrated": true,
+          "accuracy": 0.13333333333333333,
+          "macro_f1": 0.11260443511053603,
+          "chance_uniform": 0.1111111111111111,
+          "chance_majority": 0.1111111111111111,
+          "majority_natural": 0.7128099173553719,
+          "evaluated_support": {
+            "mirna": 20,
+            "trna": 20,
+            "protein coding": 20,
+            "snrna": 20,
+            "misc rna": 20,
+            "protein": 20,
+            "lncrna": 20,
+            "retained intron": 20,
+            "snorna": 20
+          },
+          "mean_margin": 0.21916569127804703,
+          "confusion": [
+            [
+              2,
+              0,
+              0,
+              0,
+              3,
+              6,
+              3,
+              2,
+              4
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              0,
+              19,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              20,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              7,
+              12,
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              19,
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              18,
+              0,
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              15,
+              0,
+              3,
+              2,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              20,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              13,
+              0,
+              0,
+              1,
+              0,
+              6
+            ]
+          ],
+          "support": {
+            "protein": 1380,
+            "protein coding": 197,
+            "lncrna": 103,
+            "misc rna": 65,
+            "snrna": 56,
+            "mirna": 54,
+            "snorna": 31,
+            "retained intron": 30,
+            "trna": 20
+          }
+        },
+        "organism": {
+          "name": "organism",
+          "n": 161,
+          "labels": [
+            "mus musculus",
+            "homo sapiens",
+            "arabidopsis thaliana",
+            "rattus norvegicus",
+            "saccharomyces cerevisiae (strain atcc 204508 / s288c)",
+            "schizosaccharomyces pombe (strain 972 / atcc 24843)",
+            "bos taurus",
+            "danio rerio",
+            "escherichia coli (strain k12)",
+            "drosophila melanogaster"
+          ],
+          "balanced": true,
+          "calibrated": true,
+          "accuracy": 0.12422360248447205,
+          "macro_f1": 0.09440607050901169,
+          "chance_uniform": 0.1,
+          "chance_majority": 0.11180124223602485,
+          "majority_natural": 0.21071428571428572,
+          "evaluated_support": {
+            "rattus norvegicus": 18,
+            "bos taurus": 15,
+            "danio rerio": 14,
+            "arabidopsis thaliana": 18,
+            "homo sapiens": 18,
+            "schizosaccharomyces pombe (strain 972 / atcc 24843)": 17,
+            "escherichia coli (strain k12)": 13,
+            "mus musculus": 18,
+            "saccharomyces cerevisiae (strain atcc 204508 / s288c)": 18,
+            "drosophila melanogaster": 12
+          },
+          "mean_margin": 0.20608384171442956,
+          "confusion": [
+            [
+              0,
+              0,
+              2,
+              0,
+              1,
+              1,
+              0,
+              13,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              0,
+              2,
+              0,
+              13,
+              1,
+              1
+            ],
+            [
+              1,
+              0,
+              1,
+              1,
+              4,
+              1,
+              0,
+              10,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              15,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              12,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2,
+              1,
+              2,
+              2,
+              0,
+              10,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              1,
+              0,
+              3,
+              0,
+              10,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              0,
+              1,
+              0,
+              12,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2,
+              0,
+              0,
+              3,
+              0,
+              7,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              3,
+              0,
+              1,
+              0,
+              0,
+              4,
+              0,
+              3
+            ]
+          ],
+          "support": {
+            "mus musculus": 59,
+            "homo sapiens": 56,
+            "arabidopsis thaliana": 42,
+            "rattus norvegicus": 28,
+            "saccharomyces cerevisiae (strain atcc 204508 / s288c)": 24,
+            "schizosaccharomyces pombe (strain 972 / atcc 24843)": 17,
+            "bos taurus": 15,
+            "danio rerio": 14,
+            "escherichia coli (strain k12)": 13,
+            "drosophila melanogaster": 12
+          }
+        },
+        "molecule": {
+          "name": "molecule",
+          "derived_from": "biotype",
+          "n": 60,
+          "n_before_balancing": 180,
+          "per_class": 20,
+          "labels": [
+            "DNA",
+            "PROTEIN",
+            "RNA"
+          ],
+          "balanced": true,
+          "calibrated": true,
+          "accuracy": 0.36666666666666664,
+          "macro_f1": 0.23113118765292676,
+          "chance_uniform": 0.3333333333333333,
+          "chance_majority": 0.3333333333333333,
+          "accuracy_unbalanced": 0.7888888888888889,
+          "majority_unbalanced": 0.7777777777777778,
+          "confusion": [
+            [
+              0,
+              1,
+              19
+            ],
+            [
+              0,
+              2,
+              18
+            ],
+            [
+              0,
+              0,
+              20
+            ]
+          ],
+          "support": {
+            "DNA": 20,
+            "PROTEIN": 20,
+            "RNA": 20
+          }
+        }
+      },
+      "retrieval": {
+        "pool_size": 48,
+        "n_queries": 48,
+        "n_null": 12,
+        "seq2desc": {
+          "mrr_random": 0.0928916078138358,
+          "recall@1_random": 0.020833333333333332,
+          "recall@5_random": 0.10416666666666667,
+          "recall@10_random": 0.20833333333333334,
+          "mrr_raw": 0.08276956865576492,
+          "median_rank_raw": 18.5,
+          "recall@1_raw": 0.0,
+          "recall@5_raw": 0.08333333333333333,
+          "recall@10_raw": 0.22916666666666666,
+          "mrr": 0.1608893557747395,
+          "median_rank": 17.0,
+          "recall@1": 0.08333333333333333,
+          "recall@5": 0.1875,
+          "recall@10": 0.3125
+        },
+        "desc2seq": {
+          "mrr_random": 0.0928916078138358,
+          "recall@1_random": 0.020833333333333332,
+          "recall@5_random": 0.10416666666666667,
+          "recall@10_random": 0.20833333333333334,
+          "mrr_raw": 0.09951983907319557,
+          "median_rank_raw": 20.0,
+          "recall@1_raw": 0.020833333333333332,
+          "recall@5_raw": 0.10416666666666667,
+          "recall@10_raw": 0.20833333333333334,
+          "mrr": 0.09951983907319557,
+          "median_rank": 20.0,
+          "recall@1": 0.020833333333333332,
+          "recall@5": 0.10416666666666667,
+          "recall@10": 0.20833333333333334
+        }
+      },
+      "generation": {
+        "T=0.5": {
+          "n_prompts": 28,
+          "temperature": 0.5,
+          "reference_window": 200,
+          "constrained": {
+            "residue_validity": 1.0,
+            "fully_valid_fraction": 1.0,
+            "mean_length": 143.28571428571428,
+            "median_length": 150.0,
+            "reference_mean_length": 182.21428571428572,
+            "length_log_ratio": -0.21201822751972837,
+            "terminated_fraction": 0.25,
+            "mean_token_logprob": -1.9875645792642656,
+            "distinct_fraction": 1.0,
+            "illegal_mass": 0.00046480915001926145,
+            "illegal_argmax_fraction": 0.0,
+            "budget_exhausted_fraction": 0.75,
+            "max_new_tokens": 150,
+            "max_residue_fraction": 0.3349202007356241,
+            "kmer_js_k1": 0.03301324194864832,
+            "kmer_js_k2": 0.11439240676092995,
+            "kmer_js_k3": 0.2939760787326094
+          },
+          "unconstrained": {
+            "residue_validity": 1.0,
+            "fully_valid_fraction": 1.0,
+            "mean_length": 143.28571428571428,
+            "median_length": 150.0,
+            "reference_mean_length": 182.21428571428572,
+            "length_log_ratio": -0.21201822751972837,
+            "terminated_fraction": 0.25,
+            "mean_token_logprob": -1.98815009585616,
+            "distinct_fraction": 1.0,
+            "illegal_mass": 0.00046480915001926145,
+            "illegal_argmax_fraction": 0.0,
+            "budget_exhausted_fraction": 0.75,
+            "max_new_tokens": 150,
+            "max_residue_fraction": 0.3349202007356241,
+            "kmer_js_k1": 0.03301324194864832,
+            "kmer_js_k2": 0.11439240676092995,
+            "kmer_js_k3": 0.2939760787326094
+          },
+          "samples": [
+            {
+              "description": "glycerol-3-phosphate acyltransferase; protein; gene plsy; organism ligilactobacillus salivarius (strain ucc118)",
+              "modality": "PROTEIN",
+              "reference_sequence": "MDIKIILMLIIGYLLGSIPSGVWIGKIFYNKDIRNYGSGNMGTTNTFRVLGKKAGIVVLLMDMLKGTITACLPFIFHVNVSVLLIGLSAILGHVFPIFAGFRGGKAVATSVGVLLVYNPL",
+              "generated_sequence": "MISVLTKFEKIGDLAKTRLVGGGVLGVDNASISPDFAKLLAGLDDVIEEAVVTSRGKIVEIGTKSEVDIGFGTGVAPIVLKTAGKKLEAGADLALVGIDDFTLGTGDLAGLGAVAGGGDK",
+              "generated_description": "atp synthase subunit alpha; protein; gene atpa; organism streptococcus pneumoniae (strain atcc 700668 / nctc"
+            },
+            {
+              "description": "nucleolar protein 58; gene nop58; organism eremothecium gossypii (strain atcc 10895 / cbs 109.51 / fgsc 9923 / nrrl y-1056)",
+              "modality": "PROTEIN",
+              "reference_sequence": "MAYVLTETAAGYALLKASDKKIYKSSSLVQDLKSSENVLKQFKVAAFSKFASAANALEEANSVIEGKVSSQLEKLLAEAKSDKKSTLVVSETKLANAINKLGLNFNVVCDAVTLDIYRAV",
+              "generated_sequence": "MKSVLLLLGLLGALAVAAAVGGAVLGVILASISPSQAKSSAQASAAGASAAVTSASSASSAATASASATGASTSSAPSSSSTSSSSSSTSSSSSSSSSTSSTSSTSSSSSSSSSSSSSSS",
+              "generated_description": "ribosome-releasing factor; protein; gene r"
+            },
+            {
+              "description": "snorna; gene ensg00000252352.1",
+              "modality": "RNA",
+              "reference_sequence": "UGGACAGACGCAAAAAAACAAAUCCUCAUUUGCAACCCAGAACUAAUUGUUUAGUAUGAUUUUUGACACAUAUAAGAAGGAGUAUU",
+              "generated_sequence": "ACCCCUUUUUCCAUGGAUGAGGAUGGCAUAUACCUGAACUAGAGUGGAGAUGAGAGAGCUCUCUCUUUUGAUCUGAUCUUCUUUCUCAAUAAAAUUCCUCAGUUGGAAAGAGACAGGGAU",
+              "generated_description": "microrna 488; mirna; gene mir548"
+            },
+            {
+              "description": "c106.07c; protein; gene spbc106.07c; organism schizosaccharomyces pombe (strain 972 / atcc 24843)",
+              "modality": "PROTEIN",
+              "reference_sequence": "MSNLWRNLKSVRLPFRRAPTLPLYNVPVRRSISSSSSIPPSSSPPPRLTITQRVKELTKKYGWWSLGVYIGISVLDFSASFVLVRTLGAERIGYLEHSILNSIRRYFNWEIPESTASGEP",
+              "generated_sequence": "MSSSLTKTELIRNLKNSRLVLLRSLNVINASISPSQSKSSTFLSDSISSSSSTSSSSSSSSSTSSSSSSSSSSSSSSSSSSSSSSSSSTSSSSSSSSSSSSTSSSSSSSSSSSSSSSSSS",
+              "generated_description": "ribosome-recycling factor; protein; gene frr; organism saccharomyces cerevisiae (strain atcc 204508 / s288c)"
+            },
+            {
+              "description": "large ribosomal subunit protein ul23cz/ul23cy; gene rpl23-a; organism drimys granadensis",
+              "modality": "PROTEIN",
+              "reference_sequence": "MDGIKYAVFTEKSIRLLGNNQYTSNVESGSTRTEIKHWVELFFGVKVIAMNSHRLPGKGRRMGPIMGHTMHYRRMIITLQPGYSIPPLIEKRT",
+              "generated_sequence": "MKKVLLKREKKRKLKKARKKGRRRRRRRRARKRGRRRKRRRRRRRRRRRRRRRSRRRRRRRRRRRRRRRGRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRGRRRRRRRRRR",
+              "generated_description": "upf0307 protein sbe 1015; gene sbc 0969; organism staphylococcus aureus (strain mu3 / atcc 700698)"
+            },
+            {
+              "description": "novel transcript; lncrna; gene ensg00000299787.1",
+              "modality": "RNA",
+              "reference_sequence": "CCCUGGCUUCUGCAGAAGAACUCUGGUCAUCCAGGUGAGGGACCACAGGCCAGCCAGCUGUUCCUUCCAGACGUCUCCAGAAACCUCUAUGAGUCCCUUGGAAGGUAACAAACUCAGACC",
+              "generated_sequence": "CCCCCCCCUCCCAUGCCUGAGGCUGGCAUAGACCCCAGCUGGCCUGGCGCUGCGGGAGCCCCCCCCCCUGCCCUCCUCCCCUUUCCCACUCACCCCCCCCGGGGGGCGGGCGCCCGCGGG",
+              "generated_description": "rna, 7sl, cytoplasmic 453, pseudogene; misc rna"
+            },
+            {
+              "description": "beta-fructosidase; protein; gene bfra; organism thermotoga maritima (strain atcc 43589 / dsm 3109 / jcm 10099 / nbrc 100826 / msb8)",
+              "modality": "PROTEIN",
+              "reference_sequence": "MFKPNYHFFPITGWMNDPNGLIFWKGKYHMFYQYNPRKPEWGNICWGHAVSDDLVHWRHLPVALYPDDETHGVFSGSAVEKDGKMFLVYTYYRDPTHNKGEKETQCVAMSENGLDFVKYD",
+              "generated_sequence": "MKTVLTLFVLIGALAVAAAVGGAVLGVIAASISPSSAKSSASASAAGASAAAASRGAAVAAAAAAAAAAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+              "generated_description": "ribosome-releasing factor; protein; gene r"
+            },
+            {
+              "description": "imidazole glycerol phosphate synthase subunit hisf; protein; gene hisf; organism escherichia coli o7:k1 (strain iai39 / expec)",
+              "modality": "PROTEIN",
+              "reference_sequence": "MLAKRIIPCLDVRDGQVVKGVQFRNHEIIGDIVPLAKRYAEEGADELVFYDITASSDGRVVDKSWVSRVAEVIDIPFCVAGGIKSLEDAAKILSFGADKISINSPALADPTLITRLADRF",
+              "generated_sequence": "MISVLTKFVLIGALAVAALVGLAVLGVILASISPSQAKSSAQASAAAASAAAAAAAAAAAAAAAAAAAAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+              "generated_description": "atp synthase subunit alpha; protein; gene atpa; organism"
+            }
+          ]
+        },
+        "T=0.8": {
+          "n_prompts": 28,
+          "temperature": 0.8,
+          "reference_window": 200,
+          "constrained": {
+            "residue_validity": 1.0,
+            "fully_valid_fraction": 1.0,
+            "mean_length": 146.57142857142858,
+            "median_length": 150.0,
+            "reference_mean_length": 182.21428571428572,
+            "length_log_ratio": -0.18732875280267214,
+            "terminated_fraction": 0.14285714285714285,
+            "mean_token_logprob": -2.3892850239427452,
+            "distinct_fraction": 0.9642857142857143,
+            "illegal_mass": 0.0002338196744468795,
+            "illegal_argmax_fraction": 0.0,
+            "budget_exhausted_fraction": 0.8571428571428571,
+            "max_new_tokens": 150,
+            "max_residue_fraction": 0.17034661180327312,
+            "kmer_js_k1": 0.018762325522767822,
+            "kmer_js_k2": 0.11407362086536786,
+            "kmer_js_k3": 0.31635581278892855
+          },
+          "unconstrained": {
+            "residue_validity": 1.0,
+            "fully_valid_fraction": 1.0,
+            "mean_length": 146.57142857142858,
+            "median_length": 150.0,
+            "reference_mean_length": 182.21428571428572,
+            "length_log_ratio": -0.18732875280267214,
+            "terminated_fraction": 0.14285714285714285,
+            "mean_token_logprob": -2.3895797068393945,
+            "distinct_fraction": 0.9642857142857143,
+            "illegal_mass": 0.0002338196744468795,
+            "illegal_argmax_fraction": 0.0,
+            "budget_exhausted_fraction": 0.8571428571428571,
+            "max_new_tokens": 150,
+            "max_residue_fraction": 0.17034661180327312,
+            "kmer_js_k1": 0.018762325522767822,
+            "kmer_js_k2": 0.11407362086536786,
+            "kmer_js_k3": 0.31635581278892855
+          },
+          "samples": [
+            {
+              "description": "glycerol-3-phosphate acyltransferase; protein; gene plsy; organism ligilactobacillus salivarius (strain ucc118)",
+              "modality": "PROTEIN",
+              "reference_sequence": "MDIKIILMLIIGYLLGSIPSGVWIGKIFYNKDIRNYGSGNMGTTNTFRVLGKKAGIVVLLMDMLKGTITACLPFIFHVNVSVLLIGLSAILGHVFPIFAGFRGGKAVATSVGVLLVYNPL",
+              "generated_sequence": "LISVYTKFEKIGDLANTRLVGGRVLMVDNASKSPDQAKLLAFLDDGIEEIVVTSRGDINVIITKSESDQGFYTVVPPIVLKTQDKFLNKYLDLFYNPIYDFTLKKGDLKILNNVNPGVRK",
+              "generated_description": "atp synthase subunit alpha; protein; gene atpa; organism streptococcus pneumoniae (strain atcc 700665 / nctc"
+            },
+            {
+              "description": "nucleolar protein 58; gene nop58; organism eremothecium gossypii (strain atcc 10895 / cbs 109.51 / fgsc 9923 / nrrl y-1056)",
+              "modality": "PROTEIN",
+              "reference_sequence": "MAYVLTETAAGYALLKASDKKIYKSSSLVQDLKSSENVLKQFKVAAFSKFASAANALEEANSVIEGKVSSQLEKLLAEAKSDKKSTLVVSETKLANAINKLGLNFNVVCDAVTLDIYRAV",
+              "generated_sequence": "MKSVYTKFEKIRNLANSRLVGGRVLTVDNASISPDQAKSLAFLSDGIESEVYTSRTSINRIITKYESDQGFYTVVPPILLKFQDKFLNKYLDLFYNFIYDFTLKKGDLKILNNVNPVLRK",
+              "generated_description": "ribosome-releasing factor; protein; gene r"
+            },
+            {
+              "description": "snorna; gene ensg00000252352.1",
+              "modality": "RNA",
+              "reference_sequence": "UGGACAGACGCAAAAAAACAAAUCCUCAUUUGCAACCCAGAACUAAUUGUUUAGUAUGAUUUUUGACACAUAUAAGAAGGAGUAUU",
+              "generated_sequence": "ACCCCUUUUUCCAUAGAAAAGGAUGGCAUAUACCUGAACUAGUUUGGCUCUGUGAGAUCUCUCACUUUUGAUCUCAUCUCCUUUCUCAAUAAUAUUCCUCUGUUGGAAAGAGUCUGGGAU",
+              "generated_description": "rna, u6 small nuclear 453, pseudogene; snrna; gene rnu6-339p"
+            },
+            {
+              "description": "c106.07c; protein; gene spbc106.07c; organism schizosaccharomyces pombe (strain 972 / atcc 24843)",
+              "modality": "PROTEIN",
+              "reference_sequence": "MSNLWRNLKSVRLPFRRAPTLPLYNVPVRRSISSSSSIPPSSSPPPRLTITQRVKELTKKYGWWSLGVYIGISVLDFSASFVLVRTLGAERIGYLEHSILNSIRRYFNWEIPESTASGEP",
+              "generated_sequence": "MKSVYTKFEKIRNLKNSRLVGIRVLNVDNASISPDQAKSLTFLSDEIEEEVYTSRSSINNIITKYESDQKFYTVVPNILLKFQDKKLNKYLDLFYNFIYDFTLKKGDLKILNNVNPILRK",
+              "generated_description": "ribosome-recycling factor; protein; gene frra; organism chlamydia caviae (strain atcc vr-813 / dsm 1559 / koc 312)"
+            },
+            {
+              "description": "large ribosomal subunit protein ul23cz/ul23cy; gene rpl23-a; organism drimys granadensis",
+              "modality": "PROTEIN",
+              "reference_sequence": "MDGIKYAVFTEKSIRLLGNNQYTSNVESGSTRTEIKHWVELFFGVKVIAMNSHRLPGKGRRMGPIMGHTMHYRRMIITLQPGYSIPPLIEKRT",
+              "generated_sequence": "MKSVYTKFEKKRNLKKSRQVGRRVRTVINASKSPDQAKRRAFLSDAIKEAVVTSRGKINRIKTKSEVDQKFYTVVPPIVLKTRRKKLKKYHDLFYVPIRDFTLKKGDLKGLKEVAPGVRK",
+              "generated_description": "upf0775 protein sgs 1445; gene sgg 0969; organism singlettoga trachyophage polyspora pumh"
+            },
+            {
+              "description": "novel transcript; lncrna; gene ensg00000299787.1",
+              "modality": "RNA",
+              "reference_sequence": "CCCUGGCUUCUGCAGAAGAACUCUGGUCAUCCAGGUGAGGGACCACAGGCCAGCCAGCUGUUCCUUCCAGACGUCUCCAGAAACCUCUAUGAGUCCCUUGGAAGGUAACAAACUCAGACC",
+              "generated_sequence": "CCCCCCCUUCCCAUAGAAGAGGAUGGCAUAUACCUGAACUAGGAGAGCGCUGCUGGAGCUCUCACUCUUGAUCUCAUCCACUUUCUCAAUAAAAUUCCACAGUUGGAAAGAGUCUGGGAU",
+              "generated_description": "rna, 7sl, cytoplasmic 453, pseudogene; misc rna"
+            },
+            {
+              "description": "beta-fructosidase; protein; gene bfra; organism thermotoga maritima (strain atcc 43589 / dsm 3109 / jcm 10099 / nbrc 100826 / msb8)",
+              "modality": "PROTEIN",
+              "reference_sequence": "MFKPNYHFFPITGWMNDPNGLIFWKGKYHMFYQYNPRKPEWGNICWGHAVSDDLVHWRHLPVALYPDDETHGVFSGSAVEKDGKMFLVYTYYRDPTHNKGEKETQCVAMSENGLDFVKYD",
+              "generated_sequence": "METVYTKFEKIRDLANTRLVGGRVLTVDNASIDPDQAKLLAFLDDGIEEIVVTSRGDINRIVTKYESDQGFYTVVPPIVLKTRDKKLFKILDLDYVPIYDFTLKKGDLKGLKEVTPGVRK",
+              "generated_description": "ribosome-releasing factor; protein; gene r"
+            },
+            {
+              "description": "imidazole glycerol phosphate synthase subunit hisf; protein; gene hisf; organism escherichia coli o7:k1 (strain iai39 / expec)",
+              "modality": "PROTEIN",
+              "reference_sequence": "MLAKRIIPCLDVRDGQVVKGVQFRNHEIIGDIVPLAKRYAEEGADELVFYDITASSDGRVVDKSWVSRVAEVIDIPFCVAGGIKSLEDAAKILSFGADKISINSPALADPTLITRLADRF",
+              "generated_sequence": "MISVYTKFEKIGDLANTRLVGGRVLTVDNASISPDQAKLLAFLDDGIEEIVVTSRGKINEIITKYESDQGFYTVVPPIVLKTQDKKLFKILDLFSNFIRDFTLKKGDLKILKEVNPGVRK",
+              "generated_description": "ribosome-associated protein 1; gene rbp1; organism rhizo"
+            }
+          ]
+        },
+        "T=1": {
+          "n_prompts": 28,
+          "temperature": 1.0,
+          "reference_window": 200,
+          "constrained": {
+            "residue_validity": 1.0,
+            "fully_valid_fraction": 1.0,
+            "mean_length": 144.78571428571428,
+            "median_length": 150.0,
+            "reference_mean_length": 182.21428571428572,
+            "length_log_ratio": -0.19974455112138786,
+            "terminated_fraction": 0.2857142857142857,
+            "mean_token_logprob": -2.4393249787449465,
+            "distinct_fraction": 0.9642857142857143,
+            "illegal_mass": 0.00023451949683866196,
+            "illegal_argmax_fraction": 0.0,
+            "budget_exhausted_fraction": 0.7142857142857143,
+            "max_new_tokens": 150,
+            "max_residue_fraction": 0.16267276448656864,
+            "kmer_js_k1": 0.018297545309491795,
+            "kmer_js_k2": 0.1268124649207961,
+            "kmer_js_k3": 0.33599663508771577
+          },
+          "unconstrained": {
+            "residue_validity": 1.0,
+            "fully_valid_fraction": 1.0,
+            "mean_length": 144.78571428571428,
+            "median_length": 150.0,
+            "reference_mean_length": 182.21428571428572,
+            "length_log_ratio": -0.19974455112138786,
+            "terminated_fraction": 0.2857142857142857,
+            "mean_token_logprob": -2.439620644331852,
+            "distinct_fraction": 0.9642857142857143,
+            "illegal_mass": 0.00023451949683866196,
+            "illegal_argmax_fraction": 0.0,
+            "budget_exhausted_fraction": 0.7142857142857143,
+            "max_new_tokens": 150,
+            "max_residue_fraction": 0.16267276448656864,
+            "kmer_js_k1": 0.018297545309491795,
+            "kmer_js_k2": 0.1268124649207961,
+            "kmer_js_k3": 0.33599663508771577
+          },
+          "samples": [
+            {
+              "description": "glycerol-3-phosphate acyltransferase; protein; gene plsy; organism ligilactobacillus salivarius (strain ucc118)",
+              "modality": "PROTEIN",
+              "reference_sequence": "MDIKIILMLIIGYLLGSIPSGVWIGKIFYNKDIRNYGSGNMGTTNTFRVLGKKAGIVVLLMDMLKGTITACLPFIFHVNVSVLLIGLSAILGHVFPIFAGFRGGKAVATSVGVLLVYNPL",
+              "generated_sequence": "LISVYTKFEKIGDLANTRQVGIRVLNVDNASIDPDQAKLLAFLDDMIEEEVYTSRGKINEIITKYESDQGFYTVVPPIVLKFQDKFLNKYHDLFYNFIYDFTLKKGDLKIYNNVNPGLRK",
+              "generated_description": "ribosome-transporter type decation protein caf0006; gene caps1001020; organism schizosaccharomyces pombe (st"
+            },
+            {
+              "description": "nucleolar protein 58; gene nop58; organism eremothecium gossypii (strain atcc 10895 / cbs 109.51 / fgsc 9923 / nrrl y-1056)",
+              "modality": "PROTEIN",
+              "reference_sequence": "MAYVLTETAAGYALLKASDKKIYKSSSLVQDLKSSENVLKQFKVAAFSKFASAANALEEANSVIEGKVSSQLEKLLAEAKSDKKSTLVVSETKLANAINKLGLNFNVVCDAVTLDIYRAV",
+              "generated_sequence": "MKSVYTKFEKIRNLANTRQVGMRVLNVDNASISPDQAKSLAFLSDMIEEEVYTSRTDINRIITKYESDQGFYTVVPPILLKFQDKFLNKYHDLFYNFIYDFTLKKGDLKILNNVNPVLRK",
+              "generated_description": "ribosome-releasing factor; protein; gene r"
+            },
+            {
+              "description": "snorna; gene ensg00000252352.1",
+              "modality": "RNA",
+              "reference_sequence": "UGGACAGACGCAAAAAAACAAAUCCUCAUUUGCAACCCAGAACUAAUUGUUUAGUAUGAUUUUUGACACAUAUAAGAAGGAGUAUU",
+              "generated_sequence": "ACCCCUUUUACGAUAGAAUAGGAUGGCAUAUACCUGAACUAGUUUGGCUCUGUGAGAUCUCUCACUUUUGAUCUCAUCUCCUUUCUCAAUAAUAUUCCUCUGUUAGAAAGAGUCUGGGAU",
+              "generated_description": "rna, u6 small nuclear 453, pseudogene; snrna; gene rnu6-339p"
+            },
+            {
+              "description": "c106.07c; protein; gene spbc106.07c; organism schizosaccharomyces pombe (strain 972 / atcc 24843)",
+              "modality": "PROTEIN",
+              "reference_sequence": "MSNLWRNLKSVRLPFRRAPTLPLYNVPVRRSISSSSSIPPSSSPPPRLTITQRVKELTKKYGWWSLGVYIGISVLDFSASFVLVRTLGAERIGYLEHSILNSIRRYFNWEIPESTASGEP",
+              "generated_sequence": "MISVYTKFEKIRNLKNSRQVGIRVLNVDNASISPDQAKSSTFLSDMIESEVYTSRSSINNIIYKYESDQGFYTVVPPILLKFQDKFLNKYHDLFYNFIYDFTLKKHDLNNYNNVNPILRK",
+              "generated_description": "ribosome-recycling factor; protein; gene frra; organism chlamydia caviae (strain atcc vr-813 / dsm 1559 / koc 312)"
+            },
+            {
+              "description": "large ribosomal subunit protein ul23cz/ul23cy; gene rpl23-a; organism drimys granadensis",
+              "modality": "PROTEIN",
+              "reference_sequence": "MDGIKYAVFTEKSIRLLGNNQYTSNVESGSTRTEIKHWVELFFGVKVIAMNSHRLPGKGRRMGPIMGHTMHYRRMIITLQPGYSIPPLIEKRT",
+              "generated_sequence": "MKSVYTKFEKIRNLANTRQVGIRVLNVDNASKSPDQAKSSAFLSDMIKSEVYTSRTKINRIKTKYESDQGFYTVVPPIVLKFRRKKLNKYHDLFYVFIRDFTLKKGDLKGHKNVTPVVRK",
+              "generated_description": "ubiquitin-like protein 13; gene ubi19; organism caenorhabditis elegans"
+            },
+            {
+              "description": "novel transcript; lncrna; gene ensg00000299787.1",
+              "modality": "RNA",
+              "reference_sequence": "CCCUGGCUUCUGCAGAAGAACUCUGGUCAUCCAGGUGAGGGACCACAGGCCAGCCAGCUGUUCCUUCCAGACGUCUCCAGAAACCUCUAUGAGUCCCUUGGAAGGUAACAAACUCAGACC",
+              "generated_sequence": "CCCCCCCUUCCGGUAGAAGAGGAUGGCAUAUACCUGAACUAGGAGAGCGCUGCUUGAUCUCUCACUCUUGAUCUCAUCCACUUUCUCAAUAAAAUUCCACAGUUGGAAAGAGUCUGGGAU",
+              "generated_description": "rna, 7sl, cytoplasmic 453, pseudogene; misc rna"
+            },
+            {
+              "description": "beta-fructosidase; protein; gene bfra; organism thermotoga maritima (strain atcc 43589 / dsm 3109 / jcm 10099 / nbrc 100826 / msb8)",
+              "modality": "PROTEIN",
+              "reference_sequence": "MFKPNYHFFPITGWMNDPNGLIFWKGKYHMFYQYNPRKPEWGNICWGHAVSDDLVHWRHLPVALYPDDETHGVFSGSAVEKDGKMFLVYTYYRDPTHNKGEKETQCVAMSENGLDFVKYD",
+              "generated_sequence": "MISVYTKFEKIRDLANTRQVGIRVLNVDNASIDPDQAKLLAFLDDMIEEEVYTSRGKINRIIYKYESDQGFYTVVPPIVLKFRDKFLNKYHDLFYNFIYDFTLKKGDLKIYKEVNPVLRK",
+              "generated_description": "ribosome-releving factor; protein; gene fr"
+            },
+            {
+              "description": "imidazole glycerol phosphate synthase subunit hisf; protein; gene hisf; organism escherichia coli o7:k1 (strain iai39 / expec)",
+              "modality": "PROTEIN",
+              "reference_sequence": "MLAKRIIPCLDVRDGQVVKGVQFRNHEIIGDIVPLAKRYAEEGADELVFYDITASSDGRVVDKSWVSRVAEVIDIPFCVAGGIKSLEDAAKILSFGADKISINSPALADPTLITRLADRF",
+              "generated_sequence": "MISVYTKFEKIRDLANTRQVGIRVLNVDNASISPDQAKLLAFLDDMIEEEVYTSRGKINEIITKYESDQGFYTVVPPIVLKFQDKFLNKYHDLFYNFIYDFTLKKGDLKILNNVNPVLRK",
+              "generated_description": "ribosome-associated protein 1; gene rnps1; organism meth"
+            }
+          ]
+        }
+      },
+      "calibration": {
+        "n_tokens": 3674,
+        "accuracy": 0.4142623843222646,
+        "mean_confidence": 0.4140796959400177,
+        "ece": 0.01581277849155725,
+        "mean_entropy_nats": 1.7542914152145386,
+        "bins": [
+          {
+            "bin": 0,
+            "n": 0,
+            "confidence": null,
+            "accuracy": null
+          },
+          {
+            "bin": 1,
+            "n": 1542,
+            "confidence": 0.10337046533823013,
+            "accuracy": 0.10440985732814527
+          },
+          {
+            "bin": 2,
+            "n": 205,
+            "confidence": 0.15368151664733887,
+            "accuracy": 0.11707317073170732
+          },
+          {
+            "bin": 3,
+            "n": 50,
+            "confidence": 0.2266131043434143,
+            "accuracy": 0.2
+          },
+          {
+            "bin": 4,
+            "n": 293,
+            "confidence": 0.3060959577560425,
+            "accuracy": 0.33447098976109213
+          },
+          {
+            "bin": 5,
+            "n": 353,
+            "confidence": 0.3648641109466553,
+            "accuracy": 0.3881019830028329
+          },
+          {
+            "bin": 6,
+            "n": 99,
+            "confidence": 0.42447206377983093,
+            "accuracy": 0.31313131313131315
+          },
+          {
+            "bin": 7,
+            "n": 37,
+            "confidence": 0.49724262952804565,
+            "accuracy": 0.40540540540540543
+          },
+          {
+            "bin": 8,
+            "n": 33,
+            "confidence": 0.5663182735443115,
+            "accuracy": 0.6363636363636364
+          },
+          {
+            "bin": 9,
+            "n": 21,
+            "confidence": 0.6285005211830139,
+            "accuracy": 0.7142857142857143
+          },
+          {
+            "bin": 10,
+            "n": 24,
+            "confidence": 0.6993663907051086,
+            "accuracy": 0.5416666666666666
+          },
+          {
+            "bin": 11,
+            "n": 33,
+            "confidence": 0.7615664005279541,
+            "accuracy": 0.7878787878787878
+          },
+          {
+            "bin": 12,
+            "n": 36,
+            "confidence": 0.837507963180542,
+            "accuracy": 0.9166666666666666
+          },
+          {
+            "bin": 13,
+            "n": 66,
+            "confidence": 0.9041149616241455,
+            "accuracy": 0.8787878787878788
+          },
+          {
+            "bin": 14,
+            "n": 882,
+            "confidence": 0.9938400387763977,
+            "accuracy": 0.9977324263038548
+          }
+        ]
+      }
+    }
+  },
+  "examples": [
+    {
+      "label": "Haemoglobin (protein, description -> sequence)",
+      "task": "D2S",
+      "modality": "PROTEIN",
+      "text": "hemoglobin subunit alpha; protein; gene hba1; organism homo sapiens"
+    },
+    {
+      "label": "Yeast cytochrome oxidase assembly (DNA, description -> sequence)",
+      "task": "D2S",
+      "modality": "DNA",
+      "text": "protein anchored to mitochondrial inner membrane; protein coding; organism saccharomyces cerevisiae"
+    },
+    {
+      "label": "Transfer RNA (RNA, description -> sequence)",
+      "task": "D2S",
+      "modality": "RNA",
+      "text": "transfer rna charged with ala anticodon agc; trna; organism homo sapiens"
+    },
+    {
+      "label": "Unknown peptide (sequence -> description)",
+      "task": "S2D",
+      "modality": "PROTEIN",
+      "text": "MVLSPADKTNVKAAWGKVGAHAGEYGAEALERMFLSFPTTKTYFPHFDLSHGSAQVKGHGKKVADALTNAVAHVDDMPNALSALSDLHAHKLR"
+    },
+    {
+      "label": "Unknown transfer RNA (sequence -> description)",
+      "task": "S2D",
+      "modality": "RNA",
+      "text": "GGGGGUAUAGCUCAGUUGGUAGAGCGCUGCCUUUGCAAGGCAGAUGUCAGCGGUUCGAGUCCGCUUAUCUCCA"
+    }
+  ]
+}
