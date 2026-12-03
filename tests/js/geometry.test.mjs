@@ -12,7 +12,13 @@
 import assert from "node:assert/strict";
 import process from "node:process";
 
-import { BASE_COLOURS, MAX_RESIDUES, backbone, residueColour } from "../../web/js/structure3d.js";
+import {
+  BASE_COLOURS,
+  MAX_RESIDUES,
+  backbone,
+  fitDistance,
+  residueColour,
+} from "../../web/js/structure3d.js";
 
 let failures = 0;
 function test(name, fn) {
@@ -119,6 +125,96 @@ test("a long chain stays within a bounded volume", () => {
     ...points.map((p) => Math.max(Math.abs(p.x), Math.abs(p.y), Math.abs(p.z)))
   );
   assert.ok(extent < 400, `extent ${extent} is too large to frame`);
+});
+
+test("a short duplex is drawn straight, not wrapped", () => {
+  // Below the solenoid onset the view must still be the textbook duplex: the
+  // helix axis stays on y, so x and z never leave the helix radius.
+  const { points } = backbone(sequence("ACGT", 40), "DNA");
+  for (const point of points) {
+    assert.ok(Math.hypot(point.x, point.z) <= 1.001, "short duplex left the y axis");
+  }
+});
+
+test("extent grows sublinearly, so a long sequence is not a thread", () => {
+  // The bug this pins: a straight 420-mer is ~100x longer than it is wide and
+  // renders as a hairline, or vanishes past the far plane entirely.
+  const extent = (residues, modality) => {
+    const { points } = backbone(residues, modality);
+    let lo = Infinity;
+    let hi = -Infinity;
+    let wide = 0;
+    for (const p of points) {
+      lo = Math.min(lo, p.y);
+      hi = Math.max(hi, p.y);
+      wide = Math.max(wide, Math.hypot(p.x, p.z));
+    }
+    return { length: hi - lo, aspect: (hi - lo) / Math.max(2 * wide, 1e-6) };
+  };
+  for (const [modality, alphabet] of [["DNA", "ACGT"], ["RNA", "ACGU"]]) {
+    const short = extent(sequence(alphabet, 40), modality);
+    const long = extent(sequence(alphabet, MAX_RESIDUES), modality);
+    const grew = long.length / short.length;
+    assert.ok(grew < 4, `${modality} extent grew ${grew.toFixed(1)}x for 10.5x the residues`);
+    assert.ok(long.aspect < 6, `${modality} is still a rod: aspect ${long.aspect.toFixed(1)}`);
+  }
+  const protein = extent(sequence("MKVLAAGIVGLNLGGWLTEQ", MAX_RESIDUES), "PROTEIN");
+  assert.ok(protein.aspect < 6, `protein is a wire: aspect ${protein.aspect.toFixed(1)}`);
+});
+
+test("the fold is a pure function of the sequence", () => {
+  // The protein axis is a random walk; a non-deterministic one would reshape
+  // the panel on every re-render of the same sequence.
+  const residues = sequence("MKVLAAGIVGLNLGGWLTEQFRDSAYKPNM", 120);
+  const a = backbone(residues, "PROTEIN").points;
+  const b = backbone([...residues], "PROTEIN").points;
+  assert.equal(a.length, b.length);
+  for (let i = 0; i < a.length; i += 1) {
+    assert.ok(a[i].distanceTo(b[i]) < 1e-12, `residue ${i} moved between renders`);
+  }
+  const other = backbone(sequence("GGPPSSGGPPSS", 120), "PROTEIN").points;
+  let moved = 0;
+  for (let i = 0; i < a.length; i += 1) if (a[i].distanceTo(other[i]) > 1e-6) moved += 1;
+  assert.ok(moved > a.length / 2, "a different sequence folded identically");
+});
+
+test("outward vectors are unit length and leave the local axis", () => {
+  for (const [modality, alphabet] of [["DNA", "ACGT"], ["RNA", "ACGU"], ["PROTEIN", "MKVLAG"]]) {
+    const { points, outward } = backbone(sequence(alphabet, 90), modality);
+    assert.equal(outward.length, points.length, `${modality} outward length`);
+    for (const vector of outward) {
+      assert.ok(Number.isFinite(vector.x + vector.y + vector.z), `${modality} outward is NaN`);
+      assert.ok(Math.abs(vector.length() - 1) < 1e-6, `${modality} outward is not a unit vector`);
+    }
+  }
+});
+
+test("fitDistance frames a box inside the frustum", () => {
+  const fov = 42;
+  for (const aspect of [0.6, 1, 2.2]) {
+    for (const size of [
+      { x: 2, y: 2, z: 2 },
+      { x: 9, y: 140, z: 9 },
+      { x: 30, y: 12, z: 30 },
+    ]) {
+      const distance = fitDistance(size, fov, aspect);
+      const vertical = (fov * Math.PI) / 180;
+      const horizontal = 2 * Math.atan(Math.tan(vertical / 2) * aspect);
+      // Worst case: the nearest face, with x and z swapped by the auto-spin.
+      const swept = Math.max(size.x, size.z) / 2;
+      const near = distance - swept;
+      assert.ok(near > 0, "camera is inside the structure");
+      assert.ok(
+        near * Math.tan(vertical / 2) >= size.y / 2,
+        `clipped vertically at aspect ${aspect}`
+      );
+      assert.ok(near * Math.tan(horizontal / 2) >= swept, `clipped horizontally at aspect ${aspect}`);
+    }
+  }
+  const small = fitDistance({ x: 4, y: 4, z: 4 }, fov, 1.5);
+  const large = fitDistance({ x: 40, y: 40, z: 40 }, fov, 1.5);
+  assert.ok(large > small * 9, "distance does not track the size it must frame");
+  assert.ok(Number.isFinite(fitDistance({ x: 0, y: 0, z: 0 }, fov, 1.5)), "degenerate box");
 });
 
 test("residue colours are distinct per base and follow hydropathy", () => {

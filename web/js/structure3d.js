@@ -47,6 +47,38 @@ const SHEET_PROPENSITY = {
 
 export const MAX_RESIDUES = 420;
 
+/**
+ * Camera distance that fits a box of `size`, centred on the origin, in a
+ * perspective frustum.  A 420-mer is two orders of magnitude longer than a
+ * 24-mer, so no fixed distance frames both: this is computed per sequence, and
+ * the clip planes and the fog are then derived from it.  Leaving them fixed is
+ * what used to render a long sequence as an empty panel — the geometry sat past
+ * the far plane, and whatever survived was fogged into the background.
+ *
+ * The box is fitted rather than its circumscribed sphere, which for a compact
+ * fold would stand the camera back by a factor of root three and spend most of
+ * the viewport on empty space.  The horizontal and depth half-extents are both
+ * taken as the larger of x and z, because the view auto-rotates about y and
+ * must stay framed through the whole turn.
+ *
+ * @param {{x: number, y: number, z: number}} size box dimensions, world units
+ * @param {number} fovDeg vertical field of view, degrees
+ * @param {number} aspect viewport width / height
+ * @param {number} [margin] padding factor, 1 = exactly inscribed
+ * @returns {number} distance from the box centre
+ */
+export function fitDistance(size, fovDeg, aspect, margin = 1.08) {
+  const vertical = THREE.MathUtils.degToRad(Math.max(fovDeg, 1e-3));
+  const horizontal = 2 * Math.atan(Math.tan(vertical / 2) * Math.max(aspect, 1e-3));
+  const halfY = Math.max(size.y, 1e-3) / 2;
+  const halfSwept = Math.max(size.x, size.z, 1e-3) / 2;
+  return (
+    margin *
+    (Math.max(halfY / Math.tan(vertical / 2), halfSwept / Math.tan(horizontal / 2)) +
+      halfSwept)
+  );
+}
+
 function lerpColour(a, b, t) {
   return new THREE.Color(a).lerp(new THREE.Color(b), Math.max(0, Math.min(1, t)));
 }
@@ -76,77 +108,187 @@ function smooth(values, window = 4) {
   return out;
 }
 
+/** Deterministic PRNG, so a sequence always folds the same way. */
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** FNV-1a over the residues: the fold is a function of the sequence alone. */
+function hashResidues(residues) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < residues.length; i += 1) {
+    h = Math.imul(h ^ residues[i].charCodeAt(0), 16777619) >>> 0;
+  }
+  return h >>> 0;
+}
+
+/**
+ * Axial length past which a duplex is wound onto a solenoid instead of being
+ * drawn straight, in the same units as the rise per base.  Below it — roughly
+ * 50 bp — a short oligo reads as the textbook straight duplex.  Above it a
+ * straight rod is far longer than it is wide and collapses to a thread in a
+ * landscape panel, so the helix axis is wrapped the way chromatin does it: the
+ * extent then grows like the cube root of the length, and the panel shows a
+ * compact object whose periodicity is still legible.  The default decode budget
+ * is 220 tokens, which lands in the wrapped regime.
+ */
+const SOLENOID_ONSET = 18;
+
+/** Target globule radius for a chain of n residues; compact folds go as n^1/3. */
+function globuleRadius(n) {
+  return 3.4 * Math.cbrt(Math.max(n, 1));
+}
+
 /**
  * Backbone coordinates.
  *
  * Nucleic acids: an ideal helix with the measured rise and twist per base of
  * B-DNA (3.38 A, 36 deg) or A-RNA (2.81 A, 32.7 deg), with the second strand of
- * a duplex offset by 180 degrees.
+ * a duplex offset by 180 degrees.  Long sequences are additionally wound onto a
+ * solenoid, so the extent grows like the cube root of the length rather than
+ * linearly.
  *
  * Protein: a space curve whose rise and twist per residue are interpolated
  * between alpha-helical (1.5 A, 100 deg) and extended-strand (3.3 A, 180 deg)
- * values according to the smoothed propensity difference, which produces coils
- * where the sequence is helix-forming and flatter zig-zags where it is not.
+ * values according to the smoothed propensity difference, threaded along an
+ * axis that random-walks under a restoring pull toward its own centroid, which
+ * produces coils where the sequence is helix-forming, flatter zig-zags where it
+ * is not, and a globule rather than a wire at any length.
+ *
+ * @returns {{points: THREE.Vector3[], second: THREE.Vector3[], paired: boolean,
+ *   outward: THREE.Vector3[]}} `outward[i]` is the unit vector from the local
+ *   helix axis to residue i, which is what orients a single strand's bases.
  */
 export function backbone(residues, modality) {
   const n = residues.length;
   const points = [];
   const second = [];
+  const outward = [];
 
   if (modality === "PROTEIN") {
     const helix = smooth(Array.from(residues, (r) => HELIX_PROPENSITY[r] ?? 0.8));
     const sheet = smooth(Array.from(residues, (r) => SHEET_PROPENSITY[r] ?? 0.8));
+    const random = mulberry32(hashResidues(residues));
+    const confinement = globuleRadius(n);
+    const axis = new THREE.Vector3();
+    const axisPath = [];
+    const offsets = [];
+    const direction = new THREE.Vector3(0, 1, 0);
+    const target = new THREE.Vector3(0, 1, 0);
+    const inward = new THREE.Vector3();
+    const normal = new THREE.Vector3();
+    const binormal = new THREE.Vector3();
+    const REF = new THREE.Vector3(0, 0, 1);
+    const REF_ALT = new THREE.Vector3(1, 0, 0);
     let angle = 0;
-    let height = 0;
-    const centre = new THREE.Vector3();
-    let drift = new THREE.Vector3(1, 0, 0);
+
     for (let i = 0; i < n; i += 1) {
       const helical = Math.max(0, Math.min(1, (helix[i] - sheet[i]) * 1.6 + 0.5));
       const radius = 0.9 * helical + 0.12;
       const rise = 1.5 * helical + 3.3 * (1 - helical);
-      const twist = THREE.MathUtils.degToRad(100 * helical + 180 * (1 - helical));
-      angle += twist;
-      height += rise * 0.42;
-      // Slow random-walk drift of the axis, so a long chain folds back on
-      // itself instead of running off to infinity.
-      if (i % 24 === 0) {
-        drift = new THREE.Vector3(
-          Math.sin(i * 0.7) * 0.5,
-          1,
-          Math.cos(i * 0.4) * 0.5
-        ).normalize();
+      angle += THREE.MathUtils.degToRad(100 * helical + 180 * (1 - helical));
+
+      if (i % 8 === 0) {
+        // A fresh heading, pulled back toward the centroid in proportion to
+        // how far outside the target globule the chain has strayed.  Without
+        // the restoring term the walk is ballistic and a long chain runs off
+        // as a wire.
+        target.set(random() * 2 - 1, random() * 2 - 1, random() * 2 - 1);
+        if (target.lengthSq() < 1e-9) target.set(0, 1, 0);
+        target.normalize();
+        const strayed = axis.length() / confinement;
+        inward.copy(axis).normalize().negate();
+        target.addScaledVector(inward, Math.min(strayed * strayed, 2)).normalize();
+        if (!Number.isFinite(target.x)) target.set(0, 1, 0);
       }
-      centre.addScaledVector(drift, rise * 0.12);
-      points.push(
-        new THREE.Vector3(
-          Math.cos(angle) * radius + centre.x,
-          height * 0.6 + centre.y * 0.6,
-          Math.sin(angle) * radius + centre.z
-        )
+      // Ease onto the new heading instead of snapping, so the tube turns
+      // through a fold rather than a kink.
+      direction.lerp(target, 0.2).normalize();
+      axis.addScaledVector(direction, rise * 0.42);
+
+      normal.crossVectors(direction, REF);
+      if (normal.lengthSq() < 1e-6) normal.crossVectors(direction, REF_ALT);
+      normal.normalize();
+      binormal.crossVectors(direction, normal).normalize();
+
+      axisPath.push(axis.clone());
+      offsets.push(
+        normal
+          .clone()
+          .multiplyScalar(Math.cos(angle) * radius)
+          .addScaledVector(binormal, Math.sin(angle) * radius)
       );
     }
-    return { points, second: [], paired: false };
+
+    // The restoring pull keeps the walk from running away but does not pin its
+    // extent, and the extent is what decides whether the panel shows a globule
+    // or a wire.  So the axis is fitted to the target radius exactly, about its
+    // own centroid, after the fact.  Only the long-range axis is scaled; the
+    // per-residue offsets carry the local helix or strand geometry and are left
+    // untouched, so secondary structure keeps its true size.
+    const centroid = new THREE.Vector3();
+    for (const point of axisPath) centroid.add(point);
+    if (axisPath.length) centroid.divideScalar(axisPath.length);
+    let extent = 0;
+    for (const point of axisPath) extent = Math.max(extent, point.distanceTo(centroid));
+    const shrink = extent > confinement ? confinement / extent : 1;
+    for (let i = 0; i < axisPath.length; i += 1) {
+      const placed = axisPath[i].sub(centroid).multiplyScalar(shrink).add(centroid);
+      points.push(placed.add(offsets[i]));
+      outward.push(offsets[i].normalize());
+    }
+    return { points, second: [], paired: false, outward };
   }
 
   const isRna = modality === "RNA";
   const rise = isRna ? 0.281 : 0.338;
   const twist = THREE.MathUtils.degToRad(isRna ? 32.7 : 36);
   const radius = isRna ? 1.15 : 1.0;
+
+  // Solenoid parameters in units of the helix radius, close to the gyre spacing
+  // of a chromatin solenoid.
+  const coiled = n * rise > SOLENOID_ONSET;
+  const solenoidRadius = 4.2 * radius;
+  const pitch = 2.8 * radius;
+  const perRadian = Math.hypot(solenoidRadius, pitch / (2 * Math.PI));
+  const centre = new THREE.Vector3();
+  const nrm = new THREE.Vector3();
+  const tangent = new THREE.Vector3();
+  const binormal = new THREE.Vector3();
+
   for (let i = 0; i < n; i += 1) {
-    const angle = i * twist;
     const y = i * rise;
-    points.push(new THREE.Vector3(Math.cos(angle) * radius, y, Math.sin(angle) * radius));
-    if (!isRna) {
-      second.push(
-        new THREE.Vector3(
-          Math.cos(angle + Math.PI) * radius,
-          y,
-          Math.sin(angle + Math.PI) * radius
-        )
-      );
+    const angle = i * twist;
+    if (coiled) {
+      const theta = y / perRadian;
+      const cos = Math.cos(theta);
+      const sin = Math.sin(theta);
+      centre.set(solenoidRadius * cos, (pitch * theta) / (2 * Math.PI), solenoidRadius * sin);
+      // Radial-normal frame: orthonormal everywhere and free of the flips a
+      // Frenet frame suffers, which keeps the base rungs from shearing.
+      nrm.set(cos, 0, sin);
+      tangent.set(-solenoidRadius * sin, pitch / (2 * Math.PI), solenoidRadius * cos).normalize();
+      binormal.crossVectors(tangent, nrm).normalize();
+    } else {
+      centre.set(0, y, 0);
+      nrm.set(1, 0, 0);
+      binormal.set(0, 0, 1);
     }
+    const offset = nrm
+      .clone()
+      .multiplyScalar(Math.cos(angle) * radius)
+      .addScaledVector(binormal, Math.sin(angle) * radius);
+    points.push(centre.clone().add(offset));
+    if (!isRna) second.push(centre.clone().sub(offset));
+    outward.push(offset.clone().normalize());
   }
-  return { points, second, paired: !isRna };
+  return { points, second, paired: !isRna, outward };
 }
 
 export class StructureView {
@@ -165,6 +307,9 @@ export class StructureView {
 
     this.camera = new THREE.PerspectiveCamera(42, 1, 0.1, 400);
     this.camera.position.set(0, 0, 34);
+    // resize() re-fits, and it runs before the first show(), so this needs a
+    // value from the start: the idle placeholder's own extent.
+    this._size = new THREE.Vector3(14, 22, 14);
 
     this.controls = new OrbitControls(this.camera, canvas);
     this.controls.enableDamping = true;
@@ -224,6 +369,31 @@ export class StructureView {
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
+    // The fit depends on the aspect, so a resize has to re-fit, not just
+    // re-project: a panel that narrows would otherwise crop the structure.
+    this._frame(this._size);
+  }
+
+  /**
+   * Point the camera at the origin from far enough away to see a box of `size`
+   * centred there, and pull the clip planes and the fog along with it.
+   */
+  _frame(size) {
+    this._size = size;
+    const distance = fitDistance(size, this.camera.fov, this.camera.aspect);
+    const reach = 0.5 * Math.hypot(size.x, size.y, size.z);
+    this.camera.position.set(0, 0, distance);
+    this.camera.near = Math.max(distance - reach * 1.5, distance / 1000);
+    this.camera.far = distance + reach * 3;
+    this.camera.updateProjectionMatrix();
+    // Depth cue only: the near edge of the fog sits behind the structure's
+    // midpoint, so the geometry is never fogged into the background.
+    this.scene.fog.near = distance;
+    this.scene.fog.far = distance + reach * 2.5;
+    this.controls.minDistance = reach * 0.3;
+    this.controls.maxDistance = this.camera.far * 0.9;
+    this.controls.target.set(0, 0, 0);
+    this.controls.update();
   }
 
   _animate() {
@@ -242,6 +412,11 @@ export class StructureView {
   }
 
   clear() {
+    // The transform is rebuilt by every show(); without this reset the
+    // centring offset accumulated and walked the structure out of frame.
+    this.group.position.set(0, 0, 0);
+    this.group.rotation.set(0, 0, 0);
+    this.group.scale.setScalar(1);
     while (this.group.children.length) {
       const child = this.group.children.pop();
       child.geometry?.dispose();
@@ -263,11 +438,12 @@ export class StructureView {
     const residues = sequence.toUpperCase().replace(/[^A-Z*-]/g, "").slice(0, MAX_RESIDUES).split("");
     if (residues.length < 2) {
       this.placeholder.visible = true;
+      this._frame(new THREE.Vector3(14, 22, 14));
       return { rendered: 0, truncated: false };
     }
     this.placeholder.visible = false;
 
-    const { points, second, paired } = backbone(residues, modality);
+    const { points, second, paired, outward } = backbone(residues, modality);
     const strands = paired ? [points, second] : [points];
     const scale = modality === "PROTEIN" ? 2.0 : 2.6;
 
@@ -316,10 +492,12 @@ export class StructureView {
         quaternion.setFromUnitVectors(up, axis);
         matrix.compose(mid, quaternion, scaleVector.set(certainty, 1, certainty));
       } else {
-        // Single strand: the base points outwards from the helix axis.
-        const outward = new THREE.Vector3(points[i].x, 0, points[i].z).normalize();
-        const mid = points[i].clone().addScaledVector(outward, 0.6);
-        quaternion.setFromUnitVectors(up, outward);
+        // Single strand: the base points away from the local helix axis.  The
+        // direction comes from the backbone's own frame, since once the helix
+        // is wound onto a solenoid the axis is no longer the y axis.
+        const away = outward[i];
+        const mid = points[i].clone().addScaledVector(away, 0.6);
+        quaternion.setFromUnitVectors(up, away);
         matrix.compose(mid, quaternion, scaleVector.set(certainty, 1, certainty));
       }
       instances.setMatrixAt(i, matrix);
@@ -329,15 +507,14 @@ export class StructureView {
     if (instances.instanceColor) instances.instanceColor.needsUpdate = true;
     this.group.add(instances);
 
-    // Centre and frame the structure.
-    const box = new THREE.Box3().setFromObject(this.group);
-    const centre = box.getCenter(new THREE.Vector3());
-    this.group.position.sub(centre.multiplyScalar(1));
+    // Centre and frame the structure.  The scale goes on *before* the box is
+    // measured: Box3.setFromObject reports world coordinates, so measuring
+    // first and scaling afterwards left the centre at centre * (scale - 1)
+    // instead of at the origin.
     this.group.scale.setScalar(scale);
-    const size = box.getSize(new THREE.Vector3()).length() * scale;
-    this.camera.position.set(0, 0, Math.max(size * 0.62, 12));
-    this.controls.target.set(0, 0, 0);
-    this.controls.update();
+    const box = new THREE.Box3().setFromObject(this.group);
+    this.group.position.copy(box.getCenter(new THREE.Vector3())).negate();
+    this._frame(box.getSize(new THREE.Vector3()));
 
     return {
       rendered: residues.length,
